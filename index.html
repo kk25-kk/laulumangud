@@ -37,11 +37,15 @@ body {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 24px 48px;
-  display: grid; gap: 20px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px;
 }
 header { display: grid; gap: 2px; }
 h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 5vw, 44px); line-height: 1.05; margin: 0; text-wrap: balance; }
 .meta { color: var(--muted); margin: 0; }
+.skill { padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.skill h2 { margin: 0 0 8px; font: 700 16px/1.5 var(--font-body); color: var(--muted); }
+.skill h3 { margin: 0 0 6px; font: 700 26px/1.2 var(--font-display); }
+.skill p { margin: 0; max-width: 80ch; }
 .stage { position: relative; border-radius: 14px; overflow: hidden; background: #1E2B47; box-shadow: 0 1px 0 var(--line), 0 12px 30px -18px rgba(20, 30, 60, .45); }
 .stage canvas { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 9; }
 .stage:fullscreen { display: grid; place-items: center; background: #000; border-radius: 0; }
@@ -142,6 +146,12 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
     <p class="meta">Laulumäng 3–4-aastastele · Keila kihelkond, Eesti Rahvaluule Arhiiv · G-duur</p>
   </header>
 
+  <section class="skill" aria-labelledby="skill-heading">
+    <h2 id="skill-heading">Harjutatav sotsiaal-emotsionaalne oskus</h2>
+    <h3 id="skill-name"></h3>
+    <p id="skill-description"></p>
+  </section>
+
   <div class="stage" id="stage">
     <canvas id="film" width="1920" height="1080" aria-label="Animatsioon: kümme last ringis teevad laulumängu liigutusi"></canvas>
   </div>
@@ -194,6 +204,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
   // Games after the first two run on the shared engine: ring formation, a leader in the middle and role swaps.
   const GAMES = {
     kooki: {
+      skill: {"name": "koostöö", "description": "Lapsed harjutavad rühmakaaslastega arvestamist (koos plaksutamine, ringi keskmesse astumine)."},
       title: 'Patsu, patsu, kooki', age: '3–4 a',
       meta: 'Laulumäng 3–4-aastastele · Keila kihelkond, Eesti Rahvaluule Arhiiv · D-duur',
       aria: 'Animatsioon: kümme last ringis teevad laulumängu liigutusi',
@@ -205,6 +216,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
       ],
     },
     oravake: {
+      skill: {"name": "tunnete äratundmine ja väljendamine", "description": "Lapsed harjutavad tunde äratundmist ja selle väljendamist sõna või näoilmega. Laulumängu lõppedes saab õpetaja küsida: „Mis te arvate, kuidas orav ennast tunda võis?”. Lapsed võivad tunnet näidata või seda nimetada."},
       title: 'Kopp-kopp, oravakene', age: '3–4 a',
       meta: 'Laulumäng 3–4-aastastele · Lõuna-Eesti pärimuse portaal, Loodushäälendite andmebaas · G-duur',
       aria: 'Animatsioon: lapsed mängivad oravamängu, koputavad, näitavad saba ja silmi ning hüppavad',
@@ -219,6 +231,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
       ],
     },
     tihane: {
+      skill: {"name": "koostöö", "description": "Lapsed harjutavad kaaslastega koos tegutsemist (käte ühendamine ning tõstmine väravaks, et juhtmängija saaks liikuda)."},
       title: 'Tii-tii tihane', age: '3–4 a',
       leaderMark: 'crown',
       meta: 'Laulumäng 3–4-aastastele · Eesti Kirjandusmuuseum, laste- ja koolipärimuse andmebaas Uka-Uka · G-duur',
@@ -249,6 +262,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
       ],
     },
     kuu: {
+      skill: {"name": "suhtlemisoskus", "description": "Lapsed harjutavad kaaslastele märku andmist ning kuidas märguandele reageerida. Hundi rollis olev laps annab tema valitud kaaslase märku, et tema on järgmine hunt käest kinni võttes."},
       title: 'Kuu paistab, kukk laulab', age: '6–7 a',
       leaderMark: 'wolf', ringLabel: 'Lapsed:', leadLabel: 'Hunt:',
       meta: 'Laulumäng 6–7-aastastele · Eesti regilaulude andmebaas · H-duur',
@@ -287,6 +301,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
       ],
     },
     siil: {
+      skill: {"name": "sotsiaalsete probleemide lahendamine", "description": "Lapsed harjutavad paarilisega arvestamist, sobivate lahenduste leidmist. Oluline on õpetaja poolne suunav küsimus laulumängu tutvustuse ajal: „Kuidas saaksite liigutusi teha nii, et mõlemal oleks hea ja mugav?”."},
       title: 'Siili-isand, okka-kuub', age: '6–7 a',
       noLeader: true, pairs: true, prop: drawHedgehog, r0: 0.94, end: { kind: 'hideEnd' },
       meta: 'Laulumäng 6–7-aastastele · Eesti Rahvaluule Arhiiv, loomamuinasjuttude ja loitsude käsikirjad · D-duur',
@@ -311,6 +326,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
       seq: [[0, 'SALM'], [1, 'SALM'], [2, 'SALM'], [3, 'SALM'], [4, 'SALM'], [5, 'SALM'], [6, 'SALM']],
     },
     tera: {
+      skill: {"name": "emotsioonide reguleerimine", "description": "Lapsed harjutavad pettumusega toime tulekut, kus sooviti saada mängujuhiks, kuid ei saanud valituks. Õpetaja roll on lisaks laulumängu tutvustamisele ja juhtimisele vajadusel abistada laste tundeid sõnastada ning nendega toime tulla."},
       title: 'Tõuse, tõuse, terakene', age: '6–7 a',
       leaderMark: 'crown',
       meta: 'Laulumäng 6–7-aastastele · Halliste kihelkond, Eesti Rahvaluule Arhiiv · E-duur', meter: 3,
@@ -344,6 +360,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
       ],
     },
     soori: {
+      skill: {"name": "suhtlemisoskus", "description": "Lapsed harjutavad ilma sõnadeta üksteistele märguannete andmist ning neile reageerimist, kivi ulatamise näol."},
       title: 'Sõõri-vääri, sõrmekene', age: '3–7 a',
       leaderMark: 'crown', end: { kind: 'palmsHold' },
       meta: 'Laulumäng 3–7-aastastele · Lõuna-Eesti pärimuse portaal (LEPP), käsikirjalised näpumängud · D-duur',
@@ -406,6 +423,8 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
   document.getElementById('game-title').textContent = gameTitle;
   document.getElementById('game-age').textContent = `Vanuserühm: ${GAME.age.replace(/ a$/, ' aastat')}`;
   document.querySelector('.meta').textContent = GAME.meta;
+  document.getElementById('skill-name').textContent = GAME.skill.name.charAt(0).toUpperCase() + GAME.skill.name.slice(1);
+  document.getElementById('skill-description').textContent = GAME.skill.description;
   canvas.setAttribute('aria-label', GAME.aria);
   document.querySelector('label[for="sound"]').lastChild.textContent = ' ' + GAME.sound;
   const nav = document.getElementById('games');
