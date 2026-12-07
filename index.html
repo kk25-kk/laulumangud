@@ -169,6 +169,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
     <div class="music-options" role="group" aria-label="Laulumängu salvestised">
       <button type="button" data-recording="saateta" aria-pressed="false">Laulumängud saateta</button>
       <button type="button" data-recording="saatega" aria-pressed="false">Laulumängud saatega</button>
+      <button type="button" data-recording="fono" aria-pressed="false" hidden>Ainult saade (fono)</button>
     </div>
     <p id="missingRecording" hidden>Sellel mängul on ainult saatega salvestis.</p>
     <label for="musicFile">Lisa oma helifail</label>
@@ -1510,6 +1511,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
   const musicStatus = document.getElementById('musicStatus');
   const removeMusic = document.getElementById('removeMusic');
   const recordingButtons = document.querySelectorAll('[data-recording]');
+  const accompanimentGames = new Set(['kooki', 'oravake', 'tihane', 'siil', 'soori']);
   let musicUrl = null, musicName = '', recording = null;
 
   function clearMusic(resetSelection = true) {
@@ -1539,13 +1541,19 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
 
   for (const button of recordingButtons) {
     const version = button.dataset.recording;
+    if (version === 'fono') {
+      if (!accompanimentGames.has(GAME_ID)) continue;
+      button.hidden = false;
+    }
     if (GAME_ID === 'kuu' && version === 'saateta') {
       button.disabled = true;
       document.getElementById('missingRecording').hidden = false;
       continue;
     }
     button.addEventListener('click', () => {
-      loadMusic(`assets/audio/${version}/${GAME_ID}.m4a`, `${GAME.title} (${version})`, button);
+      const extension = version === 'fono' ? 'mp3' : 'm4a';
+      const label = version === 'fono' ? 'ainult saade' : version;
+      loadMusic(`assets/audio/${version}/${GAME_ID}.${extension}`, `${GAME.title} (${label})`, button);
     });
   }
 
