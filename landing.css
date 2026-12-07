@@ -67,6 +67,28 @@
 }
 .hero-visual img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
+.theory-guide {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  margin-bottom: 28px;
+  border: 1px solid var(--rule);
+  border-radius: 17px;
+  background: #fffdf8;
+}
+.theory-guide h2 { margin: 0; font-size: clamp(26px, 3.2vw, 34px); line-height: 1.15; }
+.theory-guide p { margin: 0; max-width: 76ch; color: var(--soft-ink); }
+.theory-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.landing .theory-link {
+  padding: 11px 20px;
+  border-radius: 100px;
+  background: var(--forest);
+  color: #fff;
+  font-weight: 800;
+}
+.theory-link:hover { background: #285447; }
+#theory-window { color: var(--soft-ink); font-size: 14px; }
+
 .game-catalog {
   border-top: 1px solid var(--rule);
   padding-block: 25px 58px;
