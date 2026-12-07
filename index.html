@@ -271,7 +271,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
       sound: 'Takt', soundWord: 'Takt',
       room: { wall: ['#1D2A4A', '#34466E'], floor: ['#C9A06A', '#B88E59'], flags: ['#F4E3A1', '#C9D6EA', '#9FB4D8', '#F4E3A1', '#E6C36A'], rug: ['#5C6BC0', '#7A88D6'], ink: '#F3F1E7', sub: 'rgba(243,241,231,0.75)', backdrop: drawNight },
       notes: [
-        'Laulu algus („Kuu paistab” ja „pime öö”) on 3/4 taktimõõdus, alates „Jookse, jookse” 4/4. Üks 3/4 rida on kaks takti ehk kuus lööki.',
+        'Salmid („Kuu paistab…”, „pime öö…”, „Susi jookseb…” ja „otsib oma…”) on 3/4 taktimõõdus, refrään („Jookse, jookse…” ja „kuni koidu-valge…”) 4/4 taktimõõdus. Sama jaotus kehtib kõigil kordustel. Üks salmirida on kaks 3/4 takti ehk kuus lööki.',
         'Esimesel korral sirutavad lapsed kükis, teisel korral tõusevad püsti ja hõõruvad silmi seistes, nagu juhendis. „Jookse, jookse” ajal liiguvad kõik ruumis.',
         'Lõpus läheb tempo kiiremaks ja viimasel real jälle aeglasemaks, nagu juhendis märgitud.',
         'Kui hunt võtab lapsel käest kinni, saab sellest lapsest uus hunt. Animatsioonis vahetavad nad rollid ja hundikõrvad lähevad uuele hundile.',
@@ -281,10 +281,10 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
       lines: [
         lyric(['Kuu', 'paistab,', 'kukk', 'laulab,'], 'Lapsed „ärkavad” ja sirutavad kükis olles käsi.', 'Magab ringi keskel.', { meter: 3, kind: 'crouchStretch', leadKind: 'sleep', path: { mode: 'center' } }),
         lyric(['pime', 'öö on', 'pilve', 'taga.'], 'Sõnal „pime” katavad silmad peopesadega ja hõõruvad silmi.', 'Magab.', { meter: 3, kind: 'eyesCrouch', leadKind: 'sleep', path: { mode: 'center' } }),
-        lyric(['Jookse,', 'jookse,', 'hallivatimees,'], 'Tõusevad ja liiguvad vabalt ruumis ringi.', 'Hiilib ja otsib endale paarilist.', { kind: 'roam', leadKind: 'sneak', form: { free: 1, walk: 0.9 }, path: { mode: 'free', dur: 1.2 } }),
-        lyric(['kuni', 'koidu-valge', 'tuleb ees!'], 'Liiguvad vabalt ruumis ringi.', 'Hiilib ja otsib endale paarilist.', { kind: 'roam', leadKind: 'sneak', form: { walk: 0.9 }, path: { mode: 'free', dur: 0.01 } }),
-        lyric(['Susi', 'jookseb', 'soo-äärt', 'mööda,'], 'Liiguvad ruumis väikeste hiilivate sammudega.', 'Uus hunt läheb ringi keskele magama.', { kind: 'sneakSmall', leadKind: 'goSleep', form: { walk: 0.45 }, path: { mode: 'center', dur: 2 } }),
-        lyric(['otsib', 'oma', 'une-mamma.'], 'Tõstavad käe kulmude juurde ja otsivad.', 'Magab.', { kind: 'search', leadKind: 'sleep', path: { mode: 'center' } }),
+        lyric(['Jookse,', 'jookse,', 'hallivatimees,'], 'Tõusevad ja liiguvad vabalt ruumis ringi.', 'Hiilib ja otsib endale paarilist.', { meter: 4, kind: 'roam', leadKind: 'sneak', form: { free: 1, walk: 0.9 }, path: { mode: 'free', dur: 1.2 } }),
+        lyric(['kuni', 'koidu-valge', 'tuleb ees!'], 'Liiguvad vabalt ruumis ringi.', 'Hiilib ja otsib endale paarilist.', { meter: 4, kind: 'roam', leadKind: 'sneak', form: { walk: 0.9 }, path: { mode: 'free', dur: 0.01 } }),
+        lyric(['Susi', 'jookseb', 'soo-äärt', 'mööda,'], 'Liiguvad ruumis väikeste hiilivate sammudega.', 'Uus hunt läheb ringi keskele magama.', { meter: 3, kind: 'sneakSmall', leadKind: 'goSleep', form: { walk: 0.45 }, path: { mode: 'center', dur: 2 } }),
+        lyric(['otsib', 'oma', 'une-mamma.'], 'Tõstavad käe kulmude juurde ja otsivad.', 'Magab.', { meter: 3, kind: 'search', leadKind: 'sleep', path: { mode: 'center' } }),
       ],
       seq: [
         [0, '1. KORD'], [1, '1. KORD'],
