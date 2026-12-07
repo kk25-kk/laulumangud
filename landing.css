@@ -87,7 +87,6 @@
   font-weight: 800;
 }
 .theory-link:hover { background: #285447; }
-#theory-window { color: var(--soft-ink); font-size: 14px; }
 
 .game-catalog {
   border-top: 1px solid var(--rule);

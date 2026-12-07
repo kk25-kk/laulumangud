@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="landing.css">
+<link rel="stylesheet" href="landing.css?v=20261207">
 <style>
 /* Layout: one stage (the film) on top, a control strip under it, then the song lines as a jump list. */
 :root {
@@ -119,8 +119,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
       <h2 id="theory-title">Laulumängude loomise ja mängimise alused</h2>
       <p>Dokumendist leiad teoreetilist tausta ja praktilist tuge laulumängude mängimiseks, harjutamiseks ja lahtimõtestamiseks.</p>
       <div class="theory-actions">
-        <a class="theory-link" href="https://docs.google.com/document/d/1ljZ0lMWiMD1Y_D-O0a90A_3Z7XTk1PT-6XEaIcLfI_I/edit?tab=t.0" target="_blank" rel="noopener noreferrer" aria-describedby="theory-window">Ava dokument</a>
-        <span id="theory-window">Avaneb uues vahekaardis.</span>
+        <a class="theory-link" href="https://docs.google.com/document/d/1ljZ0lMWiMD1Y_D-O0a90A_3Z7XTk1PT-6XEaIcLfI_I/edit?tab=t.0" target="_blank" rel="noopener noreferrer">Ava dokument</a>
       </div>
     </section>
 
@@ -197,7 +196,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
   <ul class="notes" id="notes"></ul>
 </div>
 
-<script src="recording-cues.js"></script>
+<script src="recording-cues.js?v=20261207-fono"></script>
 <script>
 (() => {
   const W = 1280, H = 720, SCALE = 1.5;
@@ -319,7 +318,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
       sound: 'Plaksud ja takt', soundWord: 'Plaksud',
       room: { wall: ['#E7E3C8', '#F2EEDB'], flags: ['#8C6A43', '#B8873E', '#6B8D4E', '#A5643A', '#7FA06A'], rug: ['#6B8D4E', '#94B07A'], decor: () => { drawPine(470, 286, 0.75); drawPine(1225, 286, 0.6); } },
       notes: [
-        'Juhendis on salm üks kord, seega paarilise vahetus on näidatud ühe korra.',
+        'Juhendis on salm üks kord. Instrumentaalsaates kordub viis kaks korda ja paarilist vahetatakse mõlemal korral.',
         '„Ära sa tiri”: paarid hoiavad kahe käega kinni ja kordamööda tõmbab üks teist enda poole.',
         'Pärast „Ššhh!” jäävad lapsed kükki.',
       ],
@@ -559,10 +558,22 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
   }
 
   let stoneHandoff = null;
-  function buildEngine() {
+  function buildEngine(repetitions = 1) {
     const end = { kind: 'end', leadKind: 'stand', label: 'VALMIS', words: ['Tubli!'], wordBeats: [0], act: 'Mäng on läbi. Kordame veel?', lead: null, ...GAME.end };
+    const verses = [];
+    for (let repeat = 0; repeat < repetitions; repeat++) {
+      GAME.seq.forEach(([idx, label, extra], position) => {
+        const line = { ...GAME.lines[idx], ...extra, label, lineIndex: idx };
+        // Continue with the new partners; rise from the preceding crouch without resetting the ring.
+        if (repeat > 0 && position === 0 && GAME.pairs) {
+          line.kind = 'risePairWalk';
+          line.form = { ...line.form, phase: 0 };
+        }
+        verses.push(line);
+      });
+    }
     const plan = [{ ...GAME.intro, label: 'ALUSTAME', words: ['1', '2', '3', '4'], wordBeats: [0, 1, 2, 3] },
-      ...GAME.seq.map(([idx, label, extra]) => ({ ...GAME.lines[idx], ...extra, label, lineIndex: idx })), end];
+      ...verses, end];
     let st = { r: GAME.r0 ?? 1, free: 0, ph: 0, rot: 0, w: 0, sw: 0 };
     let leaderFig = GAME.noLeader ? null : 10, slotFig = [...Array(10).keys()];
     for (const d of plan) {
@@ -673,6 +684,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
     crouch: () => ({ ...CROUCH }),
     standHold: lb => ({ ...REST, ...hands(-92, -128, 92, -128), mouth: singMouth(lb) }),
     holdWalk: lb => ({ ...REST, ...hands(-92, -128, 92, -128), walk: 1, bob: 4 * Math.abs(Math.sin(TAU * lb)), mouth: singMouth(lb) }),
+    risePairWalk: lb => mixPose(POSES.hideShush(4), POSES.holdWalk(lb), ease(clamp(lb / 0.8))),
     roam: POSES.wander,
     wings(lb) {
       const th = lerp(55, 118, (Math.sin(TAU * 2 * lb) + 1) / 2) * Math.PI / 180, x = 42 + 124 * Math.sin(th), y = -218 + 124 * Math.cos(th);
@@ -1491,7 +1503,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
     return total - 0.001;
   }
   window.patsu = {
-    totalBeats: total,
+    get totalBeats() { return total; },
     render,
     renderAtSeconds(sec, bpm = DEFAULT_BPM) { render(beatAtSeconds(sec, bpm)); },
     durationSeconds(bpm = DEFAULT_BPM) { return segs.reduce((sum, s) => sum + segSeconds(s, bpm), 0); },
@@ -1513,7 +1525,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
   const soundIn = document.getElementById('sound');
   const linesEl = document.getElementById('lines');
   let beat = 0, playing = false, lastTs = 0, audio = null;
-  const EVENTS = window.patsu.events();
+  let EVENTS = window.patsu.events();
   const START_BEAT = 0;
   const music = document.getElementById('music');
   const musicFile = document.getElementById('musicFile');
@@ -1522,11 +1534,24 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
   const recordingButtons = document.querySelectorAll('[data-recording]');
   const accompanimentGames = new Set(['kooki', 'oravake', 'tihane', 'siil', 'soori']);
   let musicUrl = null, musicName = '', recording = null;
+  let animationRepetitions = 1;
+
+  function configureRecordingAnimation() {
+    const repetitions = recording?.repetitions ?? 1;
+    if (!ENGINE || repetitions === animationRepetitions) return;
+    segs.length = 0; total = 0; stoneHandoff = null;
+    buildEngine(repetitions);
+    animationRepetitions = repetitions;
+    EVENTS = window.patsu.events();
+    beat = START_BEAT;
+    syncUi();
+  }
 
   function clearMusic(resetSelection = true) {
     if (musicUrl?.startsWith('blob:')) URL.revokeObjectURL(musicUrl);
     musicUrl = null; musicName = '';
     recording = null;
+    configureRecordingAnimation();
     music.pause(); music.removeAttribute('src'); music.load();
     if (resetSelection) musicFile.value = '';
     for (const button of recordingButtons) button.setAttribute('aria-pressed', 'false');
@@ -1541,6 +1566,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
     musicUrl = url;
     if (button) {
       recording = RECORDING_CUES[GAME_ID]?.[button.dataset.recording];
+      configureRecordingAnimation();
       button.setAttribute('aria-pressed', 'true');
     }
     musicStatus.textContent = 'Avan: ' + name;
