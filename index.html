@@ -198,7 +198,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
   <ul class="notes" id="notes"></ul>
 </div>
 
-<script src="recording-cues.js?v=20261208-fono-all"></script>
+<script src="recording-cues.js?v=20261208-fono-sync2"></script>
 <script>
 (() => {
   const W = 1280, H = 720, SCALE = 1.5;
@@ -484,10 +484,19 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
   }
   add('end', { label: 'VALMIS', words: ['Tubli!'], act: 'Mäng on läbi. Kordame veel?' });
   }
+  const legacyPlan = ENGINE ? null : segs.map(s => ({ ...s }));
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = t => t * t * (3 - 2 * t);
   const lerp = (a, b, t) => a + (b - a) * t;
+  function interpolatePoints(value, points) {
+    if (value <= points[0][0]) return points[0][1];
+    for (let i = 1; i < points.length; i++) {
+      const [x, y] = points[i], [prevX, prevY] = points[i - 1];
+      if (value <= x) return lerp(prevY, y, (value - prevX) / (x - prevX));
+    }
+    return points.at(-1)[1];
+  }
   const TAU = Math.PI * 2;
 
   const CX = 885, CY = 418, RX = 330, RY = 112;
@@ -563,7 +572,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
   }
 
   let stoneHandoff = null;
-  function buildEngine(repetitions = 1) {
+  function buildEngine(repetitions = 1, segmentOverrides = {}) {
     const end = { kind: 'end', leadKind: 'stand', label: 'VALMIS', words: ['Tubli!'], wordBeats: [0], act: 'Mäng on läbi. Kordame veel?', lead: null, ...GAME.end };
     const verses = [];
     for (let repeat = 0; repeat < repetitions; repeat++) {
@@ -583,10 +592,13 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
     let leaderFig = GAME.noLeader ? null : 10, slotFig = [...Array(10).keys()];
     for (const d of plan) {
       const prev = segs[segs.length - 1];
-      // A 3/4 line is two bars (6 beats); the 4-beat choreography is stretched to fit.
-      const meter = d === plan[0] || d === end ? 4 : d.meter ?? GAME.meter ?? 4, len = meter === 3 ? 6 : 4, k = len / 4;
-      const s = { start: total, index: segs.length, form: {}, path: { mode: 'hold' }, ...d, len, meter, timeScale: 1 / k,
-        wordBeats: d.wordBeats.map(b => b * k), sounds: d.sounds?.map(([b, type]) => [b * k, type]), bubble: d.bubble && { ...d.bubble, from: d.bubble.from * k, to: d.bubble.to * k } };
+      const override = { ...segmentOverrides.all, ...segmentOverrides[segs.length] };
+      // Phrase gestures span two 3/4 bars; rhythmic motions can follow each musical beat.
+      const meter = d === plan[0] || d === end ? 4 : d.meter ?? GAME.meter ?? 4;
+      const len = override.length ?? (meter === 3 ? 6 : 4), k = len / 4;
+      const soundBeat = b => override.poseMap ? interpolatePoints(b, override.poseMap.map(([music, pose]) => [pose, music])) : b * k;
+      const s = { start: total, index: segs.length, form: {}, path: { mode: 'hold' }, ...d, ...override, len, meter, timeScale: override.timeScale ?? 1 / k,
+        wordBeats: d.wordBeats.map(b => b * k), sounds: d.sounds?.map(([b, type]) => [soundBeat(b), type]), bubble: d.bubble && { ...d.bubble, from: d.bubble.from * k, to: d.bubble.to * k } };
       Object.assign(s, { rot0: st.rot, r0: st.r, r1: s.form.r ?? st.r, free0: st.free, free1: s.form.free ?? st.free, w0: st.w, ph0: st.ph, ph1: s.form.phase ?? st.ph, sw0: st.sw, leaderFig, slotFig: slotFig.slice() });
       s.leadStart = !prev || leaderFig === null ? { x: CX, y: CY } : figPosRaw(prev, prev.len, leaderFig);
       s.la0 = Math.atan2((s.leadStart.y - CY) / RY, (s.leadStart.x - CX) / RX);
@@ -781,6 +793,12 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
   });
 
   const FADE = 0.55;
+  // Keep repeated steps on the music pulse while phrase gestures use their own keyframes.
+  const RHYTHMIC_POSES = new Set(['holdWalk', 'beckon', 'dance', 'goldScatter', 'wings', 'flyFree', 'vurr', 'bunny', 'roam', 'sneak', 'sneakSmall']);
+  function poseTime(s, lb, kind = s.kind) {
+    if (s.rhythm && RHYTHMIC_POSES.has(kind)) return lb;
+    return s.poseMap ? interpolatePoints(lb, s.poseMap) : lb * (s.timeScale ?? 1);
+  }
   function segAt(beat) {
     for (let i = segs.length - 1; i >= 0; i--) if (beat >= segs[i].start) return i;
     return 0;
@@ -798,7 +816,8 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
   function poseAt(beat, fig = -1) {
     if (beat < 0) return REST;
     const i = segAt(beat), s = segs[i], lb = beat - s.start, info = figInfo(s, fig);
-    const p = POSES[kindFor(s, info)](lb * (s.timeScale ?? 1), s, info);
+    const kind = kindFor(s, info);
+    const p = POSES[kind](poseTime(s, lb, kind), s, info);
     const next = segs[i + 1];
     if (next && lb > s.len - FADE) {
       const nextInfo = figInfo(next, fig);
@@ -1368,7 +1387,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
       const pos = figPos(s, lb, f, st), sc = kidScale(pos.y) + (f === s.leaderFig ? 0.02 : 0), pose = { ...poseAt(beat, f) };
       return { f, pos, sc, pose, hands: handsOnScreen(pose, pos, sc) };
     });
-    const pl = lb * s.timeScale;
+    const pl = poseTime(s, lb);
     const clap = REACH[s.reach]?.(s, pl, st, figs) ?? null;
     if (s.links) holdHands(s, i, lb, pl, st, figs);
     if (s.takeLink && lb > 1.5) {
@@ -1457,7 +1476,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
     const curBeat = Math.floor(lb), meter = s.meter ?? 4;
     for (let b = 0; b < meter; b++) {
       ctx.beginPath(); ctx.arc(44 + b * 22, 656, 7, 0, TAU);
-      if (b === curBeat % meter) { ctx.fillStyle = '#FFC93C'; ctx.fill(); }
+      if (b === (curBeat + (s.beatOffset ?? 0)) % meter) { ctx.fillStyle = '#FFC93C'; ctx.fill(); }
       else { ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2; ctx.stroke(); }
     }
     ctx.font = '600 13px "Nunito", "Segoe UI", sans-serif';
@@ -1515,7 +1534,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
     events() {
       const ev = [];
       for (const s of segs) {
-        if (s.kind !== 'end') for (let b = 0; b < s.len; b++) ev.push({ beat: s.start + b, type: 'tick', strong: b % (s.meter ?? 4) === 0 });
+        if (s.kind !== 'end') for (let b = 0; b < s.len; b++) ev.push({ beat: s.start + b, type: 'tick', strong: (b + (s.beatOffset ?? 0)) % (s.meter ?? 4) === 0 });
         if (s.kind === 'clap') for (const b of [0, 1, 2]) ev.push({ beat: s.start + b, type: 'clap' });
         if (s.kind === 'knock') for (const b of [0, 1, 2, 3]) ev.push({ beat: s.start + b, type: 'knock' });
         if (s.kind === 'pine') ev.push({ beat: s.start + 0.9, type: 'thud' });
@@ -1540,13 +1559,21 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
   const accompanimentGames = new Set(['kooki', 'oravake', 'tihane', 'kuu', 'siil', 'tera', 'soori']);
   let musicUrl = null, musicName = '', recording = null;
   let animationRepetitions = 1;
+  let animationSegments;
 
   function configureRecordingAnimation() {
     const repetitions = recording?.repetitions ?? 1;
-    if (!ENGINE || repetitions === animationRepetitions) return;
+    const overrides = recording?.animation;
+    if (repetitions === animationRepetitions && overrides === animationSegments) return;
     segs.length = 0; total = 0; stoneHandoff = null;
-    buildEngine(repetitions);
+    if (ENGINE) buildEngine(repetitions, overrides);
+    else legacyPlan.forEach((s, index) => {
+      const override = { ...overrides?.all, ...overrides?.[index] };
+      const len = override.length ?? s.len;
+      segs.push({ ...s, ...override, start: total, len }); total += len;
+    });
     animationRepetitions = repetitions;
+    animationSegments = overrides;
     EVENTS = window.patsu.events();
     beat = START_BEAT;
     syncUi();
@@ -1735,14 +1762,15 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
     if (seconds >= end) return { beat: segs.at(-1).start };
     const rowIndex = lines.findIndex((_, i) => seconds < (i + 1 < lines.length ? cueStart(lines[i + 1]) : end));
     const row = lines[rowIndex];
-    const [segIndex, starts, stop] = row;
+    const [segIndex, starts, stop, beats] = row;
     const nextRow = lines[rowIndex + 1];
     const seg = segs[segIndex];
     const nextTime = stop ?? (nextRow ? cueStart(nextRow) : end);
     const start = cueStart(row);
     const progress = (seconds - start) / (nextTime - start);
+    const localBeat = beats ? interpolatePoints(seconds, beats.map((time, i) => [time, i])) * seg.len / (beats.length - 1) : progress * seg.len;
     return {
-      beat: seg.start + Math.min(progress * seg.len, seg.len - 0.0001),
+      beat: seg.start + Math.min(localBeat, seg.len - 0.0001),
       words: wordsFor(row),
       wordIndex: starts[0] !== null && seconds < nextTime ? starts.findLastIndex(start => start <= seconds) : -1,
       nextWords: nextRow && wordsFor(nextRow),
