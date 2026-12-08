@@ -60,6 +60,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 #play { background: var(--accent); color: var(--accent-ink); border-color: transparent; min-width: 116px; }
 .check { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
 .check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.game-tempo { color: var(--muted); font-size: 15px; }
 .spacer { flex: 1 1 0; }
 .games { display: flex; flex-wrap: wrap; gap: 8px; }
 .games a { text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 10px 18px; font-weight: 700; }
@@ -168,6 +169,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
     <button id="play" type="button">▶ Mängi</button>
     <button id="restart" type="button">Algusest</button>
     <label class="check" for="sound"><input id="sound" type="checkbox" checked> Plaksud ja takt</label>
+    <span class="game-tempo" id="game-tempo" hidden></span>
     <span class="spacer"></span>
     <button id="full" type="button">Täisekraan</button>
   </div>
@@ -214,7 +216,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
   const GAMES = {
     kooki: {
       skill: {"name": "koostöö", "description": "Lapsed harjutavad rühmakaaslastega arvestamist (koos plaksutamine, ringi keskmesse astumine)."},
-      title: 'Patsu, patsu, kooki', age: '3–4 a',
+      title: 'Patsu, patsu, kooki', age: '3–4 a', tempoLabel: '90 lööki/min',
       meta: 'Laulumäng 3–4-aastastele · Keila kihelkond, Eesti Rahvaluule Arhiiv · D-duur',
       aria: 'Animatsioon: kümme last ringis teevad laulumängu liigutusi',
       sound: 'Plaksud ja takt', soundWord: 'Plaksud',
@@ -226,7 +228,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
     },
     oravake: {
       skill: {"name": "tunnete äratundmine ja väljendamine", "description": "Lapsed harjutavad tunde äratundmist ja selle väljendamist sõna või näoilmega. Laulumängu lõppedes saab õpetaja küsida: „Mis te arvate, kuidas orav ennast tunda võis?”. Lapsed võivad tunnet näidata või seda nimetada."},
-      title: 'Kopp-kopp, oravakene', age: '3–4 a',
+      title: 'Kopp-kopp, oravakene', age: '3–4 a', tempoLabel: '85 lööki/min',
       meta: 'Laulumäng 3–4-aastastele · Lõuna-Eesti pärimuse portaal, Loodushäälendite andmebaas · G-duur',
       aria: 'Animatsioon: lapsed mängivad oravamängu, koputavad, näitavad saba ja silmi ning hüppavad',
       sound: 'Koputused ja takt', soundWord: 'Koputused',
@@ -241,7 +243,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
     },
     tihane: {
       skill: {"name": "koostöö", "description": "Lapsed harjutavad kaaslastega koos tegutsemist (käte ühendamine ning tõstmine väravaks, et juhtmängija saaks liikuda)."},
-      title: 'Tii-tii tihane', age: '3–4 a',
+      title: 'Tii-tii tihane', age: '3–4 a', tempoLabel: '70 lööki/min',
       leaderMark: 'crown',
       meta: 'Laulumäng 3–4-aastastele · Eesti Kirjandusmuuseum, laste- ja koolipärimuse andmebaas Uka-Uka · G-duur',
       aria: 'Animatsioon: lapsed ringis on linnud, juht liigub ringi sees ja lõpuks lendavad kõik vabalt ringi',
@@ -311,7 +313,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
     },
     siil: {
       skill: {"name": "sotsiaalsete probleemide lahendamine", "description": "Lapsed harjutavad paarilisega arvestamist, sobivate lahenduste leidmist. Oluline on õpetaja poolne suunav küsimus laulumängu tutvustuse ajal: „Kuidas saaksite liigutusi teha nii, et mõlemal oleks hea ja mugav?”."},
-      title: 'Siili-isand, okka-kuub', age: '6–7 a',
+      title: 'Siili-isand, okka-kuub', age: '6–7 a', tempoLabel: '80 lööki/min',
       noLeader: true, pairs: true, prop: drawHedgehog, r0: 0.94, end: { kind: 'hideEnd' },
       meta: 'Laulumäng 6–7-aastastele · Eesti Rahvaluule Arhiiv, loomamuinasjuttude ja loitsude käsikirjad · D-duur',
       aria: 'Animatsioon: lapsed käivad paarides ringis, näitavad okkaid, koputavad, plaksutavad ja vahetavad paarilist',
@@ -336,7 +338,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
     },
     tera: {
       skill: {"name": "emotsioonide reguleerimine", "description": "Lapsed harjutavad pettumusega toime tulekut, kus sooviti saada mängujuhiks, kuid ei saanud valituks. Õpetaja roll on lisaks laulumängu tutvustamisele ja juhtimisele vajadusel abistada laste tundeid sõnastada ning nendega toime tulla."},
-      title: 'Tõuse, tõuse, terakene', age: '6–7 a',
+      title: 'Tõuse, tõuse, terakene', age: '6–7 a', tempoLabel: '100 lööki/min',
       leaderMark: 'crown',
       meta: 'Laulumäng 6–7-aastastele · Halliste kihelkond, Eesti Rahvaluule Arhiiv · E-duur', meter: 3,
       aria: 'Animatsioon: juht kasvab nagu tera, ring kutsub teda ja juht valib uue juhi',
@@ -370,7 +372,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
     },
     soori: {
       skill: {"name": "suhtlemisoskus", "description": "Lapsed harjutavad ilma sõnadeta üksteistele märguannete andmist ning neile reageerimist, kivi ulatamise näol."},
-      title: 'Sõõri-vääri, sõrmekene', age: '3–7 a',
+      title: 'Sõõri-vääri, sõrmekene', age: '3–7 a', tempoLabel: '70 lööki/min',
       leaderMark: 'crown', end: { kind: 'palmsHold' },
       meta: 'Laulumäng 3–7-aastastele · Lõuna-Eesti pärimuse portaal (LEPP), käsikirjalised näpumängud · D-duur',
       aria: 'Animatsioon: ring kõnnib, juht ehk kirev kivi teeb slaalomit ja paneb kivi valitud lapse peopesadesse',
@@ -436,6 +438,9 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
   document.getElementById('skill-description').textContent = GAME.skill.description;
   canvas.setAttribute('aria-label', GAME.aria);
   document.querySelector('label[for="sound"]').lastChild.textContent = ' ' + GAME.sound;
+  const tempoInfo = document.getElementById('game-tempo');
+  tempoInfo.hidden = !GAME.tempoLabel;
+  tempoInfo.textContent = GAME.tempoLabel ? `Tempo: ${GAME.tempoLabel}` : '';
   const nav = document.getElementById('games');
   for (const [id, g] of Object.entries(GAMES)) {
     if (g.age !== GAME.age) continue;
