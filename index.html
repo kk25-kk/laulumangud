@@ -181,7 +181,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
       <button type="button" data-recording="saatega" aria-pressed="false">Laulumängud saatega</button>
       <button type="button" data-recording="fono" aria-pressed="false" hidden>Ainult saade (fono)</button>
     </div>
-    <p id="missingRecording" hidden>Sellel mängul on ainult saatega salvestis.</p>
+    <p id="missingRecording" hidden>Sellel mängul puudub saateta salvestis.</p>
     <label for="musicFile">Lisa oma helifail</label>
     <input id="musicFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" aria-describedby="musicPrivacy musicStatus">
     <p id="musicPrivacy">Fail mängib ainult selles brauseris. Seda ei laadita serverisse. Lehe uuesti avamisel vali fail uuesti.</p>
@@ -198,7 +198,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
   <ul class="notes" id="notes"></ul>
 </div>
 
-<script src="recording-cues.js?v=20261207-fono"></script>
+<script src="recording-cues.js?v=20261208-fono-all"></script>
 <script>
 (() => {
   const W = 1280, H = 720, SCALE = 1.5;
@@ -1537,7 +1537,7 @@ h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin
   const musicStatus = document.getElementById('musicStatus');
   const removeMusic = document.getElementById('removeMusic');
   const recordingButtons = document.querySelectorAll('[data-recording]');
-  const accompanimentGames = new Set(['kooki', 'oravake', 'tihane', 'siil', 'soori']);
+  const accompanimentGames = new Set(['kooki', 'oravake', 'tihane', 'kuu', 'siil', 'tera', 'soori']);
   let musicUrl = null, musicName = '', recording = null;
   let animationRepetitions = 1;
 
